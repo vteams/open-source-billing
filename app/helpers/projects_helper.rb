@@ -130,19 +130,21 @@ module ProjectsHelper
     notice.html_safe
   end
 
+  # Pair the ISO week with its week-year so New Year cannot split a week.
+  PROJECT_WEEK_FORMAT = '%G-W%V'.freeze
+
   def project_task_date_format
     if params[:group] == 'day'
       '%A %d-%b %Y'
     elsif params[:group] == 'week'
-      '%W %Y'
+      PROJECT_WEEK_FORMAT
     else
       '%B %Y'
    end
   end
 
   def month_date_range(date)
-    start_date = Date.strptime(date, '%W %Y').strftime('%e %b %Y')
-    end_date = (Date.strptime(date, '%W %Y') + 6.days).strftime('%e %b %Y')
-    "(#{start_date} - #{end_date})"
+    monday = Date.strptime(date, PROJECT_WEEK_FORMAT)
+    "(#{monday.strftime('%e %b %Y')} - #{(monday + 6).strftime('%e %b %Y')})"
   end
 end
